@@ -79,8 +79,8 @@ DIGITS = {
           "██ ",
           "   ",
           "   ",
-          "██ ",
           "   ",
+          "██ ",
           "   "]
 }
 
@@ -100,20 +100,30 @@ def main(stdscr, duration):
         base_h, base_w = 7, len(value) * 8 - 1
         scale = max(1, min(h // base_h, w // base_w))
 
-        lines = []
-        for row in range(7):
-            line = " ".join(
-                DIGITS[ch][row] for ch in value
-            )
-            lines.append(line)
+        def render_char(ch):
+            if ch == ':':
+                block = []
+                offset = scale // 2
+                top_start = scale + offset
+                bot_start = 5 * scale - offset
+                dot = "".join(c * scale for c in "██ ")
+                empty = "".join(c * scale for c in "   ")
+                for i in range(7 * scale):
+                    if top_start <= i < top_start + scale or bot_start <= i < bot_start + scale:
+                        block.append(dot)
+                    else:
+                        block.append(empty)
+                return block
+            block = []
+            for row in DIGITS[ch]:
+                expanded = "".join(c * scale for c in row)
+                for _ in range(scale):
+                    block.append(expanded)
+            return block
 
-        scaled = []
-        for line in lines:
-            expanded = "".join(
-                ch * scale for ch in line
-            )
-            for _ in range(scale):
-                scaled.append(expanded)
+        blocks = [render_char(ch) for ch in value]
+        gap = " " * scale
+        scaled = [gap.join(block[i] for block in blocks) for i in range(7 * scale)]
 
         stdscr.erase()
 
